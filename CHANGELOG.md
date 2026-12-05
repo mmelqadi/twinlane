@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+- A local SQLite project and task board with explicit assignment and revision-checked handoffs. The board does not launch tools or synchronize machines.
+- An offline synthetic handoff demo covering usage-limit failover, explicit continuation and duplicate continuation refusal.
+- Opt-in aggregate job status that omits job details. Review counts before sharing.
+
+### Fixed
+- Reject a dry run of WIP advancement before touching state.
+- Verify wheel and source archive contents against the release commit before the publish job proceeds.
+
 ## 0.5.0 - 2026-10-27
 
 ### Added
