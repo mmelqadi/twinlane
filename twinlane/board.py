@@ -1118,18 +1118,34 @@ def frames(render, interval: float, out=None, sleep=time.sleep, max_frames: int 
 
 
 def cli(argv) -> int:
+    share_tokens = ('--s', '--sh', '--sha', '--shar', '--share')
+    if any(arg.split('=', 1)[0] in share_tokens for arg in argv) and tuple(argv) != ('--share',):
+        print('twinlane board: --share takes no other arguments', file=sys.stderr)
+        return common.EXIT_USAGE
     ap = argparse.ArgumentParser(prog='twinlane board', description='One compact, read-only screen: meters, attention, '
                                  'jobs, batons, worktrees.')
     fmt = ap.add_mutually_exclusive_group()
     fmt.add_argument('--json', action='store_true')
     fmt.add_argument('--md', action='store_true', help='Markdown for a chat UI')
+    fmt.add_argument('--share', action='store_true', help='aggregate job-status JSON for sharing')
     ap.add_argument('--all', action='store_true', help='lift the line caps and time windows')
-    ap.add_argument('--finished', type=int, default=FINISHED_DEFAULT, metavar='N', help='finished jobs to list')
+    ap.add_argument('--finished', type=int, metavar='N', help='finished jobs to list')
     ap.add_argument('--watch', type=float, metavar='SECONDS', help='redraw every SECONDS (Ctrl-C stops)')
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:
         return common.EXIT_OK if e.code == 0 else common.EXIT_USAGE
+    if a.share:
+        if a.watch is not None or a.all or a.finished is not None:
+            print('twinlane board: --share is a single bounded snapshot', file=sys.stderr)
+            return common.EXIT_USAGE
+        import json
+
+        from . import share
+        print(json.dumps(share.collect(), indent=2))
+        return common.EXIT_OK
+    if a.finished is None:
+        a.finished = FINISHED_DEFAULT
     if a.watch is not None and a.watch <= 0:
         print('twinlane board: --watch needs a positive number of seconds', file=sys.stderr)
         return common.EXIT_USAGE

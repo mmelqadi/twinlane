@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 import test_support  # noqa: F401; isolate before importing runtime modules
-from twinlane import board, common, jobs, sessions, wip
+from twinlane import board, cli, common, jobs, sessions, wip
 
 
 WRITER_ID = '20261020-000000-codex-writer'  # a real job-folder name: the archive scan hides nothing else
@@ -33,6 +33,36 @@ class Wip(unittest.TestCase):
         patch = mock.patch.object(sessions, 'collect_sessions', return_value={'rows': []})
         self.session_mock = patch.start()
         self.addCleanup(patch.stop)
+
+    def test_next_rejects_dry_run_before_state_access(self):
+        pending = [{'id': 'synthetic', 'argv': ['run', '--name', 'synthetic']}]
+        wip.save_queue(pending)
+        for args in (['wip', 'next', '--dry-run'],
+                     ['wip', '--dry-run', 'next', '--force', '--json'],
+                     ['--dry-run', 'wip', 'next']):
+            with self.subTest(args=args), contextlib.ExitStack() as stack:
+                err = stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                for module, name in ((common, 'ensure_dirs'), (common, 'load_policy'),
+                                     (wip, 'lock'), (wip, 'queue'), (wip, 'save_queue'),
+                                     (wip, 'collect')):
+                    stack.enter_context(mock.patch.object(module, name,
+                                                           side_effect=AssertionError(name)))
+                self.assertEqual(cli.main(args), common.EXIT_USAGE)
+                self.assertIn('--dry-run', err.getvalue())
+        self.assertEqual(wip.queue(), pending)
+
+    def test_next_help_and_normal_queue_pop(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit) as result:
+            cli.main(['wip', 'next', '--help'])
+        self.assertEqual(result.exception.code, 0)
+        self.assertIn('usage: twinlane wip', out.getvalue())
+        pending = [{'id': 'synthetic', 'argv': ['run', '--name', 'synthetic']}]
+        wip.save_queue(pending)
+        with contextlib.redirect_stdout(io.StringIO()) as out, \
+                mock.patch.object(wip, 'collect', return_value=[]):
+            self.assertEqual(cli.main(['wip', 'next', '--json']), common.EXIT_OK)
+        self.assertEqual(json.loads(out.getvalue())['id'], 'synthetic')
+        self.assertEqual(wip.queue(), [])
 
     def job(self, jid=WRITER_ID, **fields):
         row = {'id': jid, 'profile': 'code', 'write': True, 'cwd': str(self.worktree),

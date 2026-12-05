@@ -1,5 +1,16 @@
 include LICENSE README.md LIMITS.md DESIGN.md METHODOLOGY.md CITATION.cff
-recursive-include skills *.md
-recursive-include twinlane *.json
-recursive-include tests *.py *.json *.jsonl *.txt
-recursive-include examples *
+include skills/twinlane/SKILL.md
+include twinlane/policy.json
+include tests/*.py
+# Explicit synthetic fixtures only; never bundle captured transcripts or demo output.
+include tests/guard_review_b1.txt tests/guard_review_b2.txt tests/guard_review_b3.txt
+include tests/guard_review_b4.txt tests/guard_review_b5.txt
+include tests/fixtures/app_server_ratelimits.json tests/fixtures/app_server_ratelimits_full.json
+include tests/fixtures/claude_transcript.jsonl tests/fixtures/claude_transcript_usage.jsonl
+include tests/fixtures/codex_rollout.jsonl tests/fixtures/codex_rollout_current.jsonl
+include tests/fixtures/codex_rollout_usage.jsonl tests/fixtures/rollout_sample.jsonl
+include tests/fixtures/jobs_codex_limit/events.jsonl tests/fixtures/jobs_codex_limit/result.txt
+include tests/fixtures/jobs_stream_limit.jsonl tests/fixtures/jobs_stream_ok.jsonl
+include tests/fixtures/oauth_usage.json
+include examples/briefs/first-change.md examples/briefs/first-review.md examples/demo/run.py
+include examples/demo/handoff.py examples/demo/HANDOFF.md docs/workflow-visibility.md

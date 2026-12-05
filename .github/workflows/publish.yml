@@ -38,6 +38,7 @@ jobs:
           python-version: '3.13'
       - name: Build the sdist and wheel
         run: |
+          python -m unittest discover -s tests -p test_no_private_strings.py
           python -m pip install "build==1.6.1"
           python -m build
       - name: Check the built version matches the tag
@@ -54,6 +55,8 @@ jobs:
           assert built == version, "wheel {0} but tag {1}".format(built, os.environ["TAG"])
           assert re.search("-" + re.escape(version) + r"\.tar\.gz$", sdists[0].name), sdists[0].name
           PY
+      - name: Verify package files against the release commit
+        run: python tests/check_package_contents.py "${TAG#v}" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: dist
