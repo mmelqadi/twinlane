@@ -13,6 +13,7 @@ import math
 import os
 import secrets
 import shlex
+import sys
 import subprocess
 import time
 from contextlib import contextmanager
@@ -481,6 +482,11 @@ def cli(argv):
     ap.add_argument('--json', action='store_true')
     ap.add_argument('--force', action='store_true')
     a = ap.parse_args(argv)
+    if a.action == 'next' and a.dry_run:
+        print('twinlane wip next: --dry-run is not supported; use wip to view the queue',
+              file=sys.stderr)
+        return common.EXIT_USAGE
+    common.ensure_dirs()
     try:
         if a.action == 'pump':
             from . import projects

@@ -6,7 +6,7 @@
   twinlane watch [--name lead] [--timeout 3300] [--interval 5] [--json]   wait for coordination events
   twinlane patrol [--fix] [--json] [--loop SECONDS] [--max-runs N] [--quiet]   file-only work checks
   twinlane --version                    development version and best-effort source commit
-  twinlane board [--json | --md] [--all] [--finished N] [--watch SECONDS]   one read-only screen for a lead session
+  twinlane board [--json | --md | --share] [--all] [--finished N] [--watch SECONDS]   one read-only screen for a lead session
   twinlane meter [--json] [--fresh]
   twinlane route <kind> [--urgent] [--engine claude|codex] [--json]
   twinlane run --brief F --cd DIR [--kind K] [--engine auto|claude|codex] [--write] [--bg] ...
@@ -154,14 +154,20 @@ def main(argv=None):
     if argv and argv[0] == 'explain-writer-admission':  # read-only too: no lock, no write, no directory
         from twinlane import writer_admission
         return writer_admission.cli(argv[1:])
+    if argv and argv[0] == 'wip':  # validate WIP arguments before initializing state
+        from twinlane import wip
+        return wip.cli(argv[1:])
+    if argv[:2] == ['--dry-run', 'wip']:
+        print('twinlane: --dry-run is only supported by wip pump, after wip', file=sys.stderr)
+        return common.EXIT_USAGE
     common.ensure_dirs()
     if not argv or argv[0] in ('-h', '--help', 'help'):
         print(__doc__.strip())
         return 0
     cmd, rest = argv[0], argv[1:]
-    if cmd in ('wip', 'inbox'):
-        from importlib import import_module
-        return import_module('twinlane.' + cmd).cli(rest)
+    if cmd == 'inbox':
+        from twinlane import inbox
+        return inbox.cli(rest)
     if cmd == 'meter':
         from twinlane import meter
         return meter.cli(rest)

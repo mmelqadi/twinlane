@@ -65,6 +65,20 @@ full text for that write. `meter` discovers the newest complete app CLI build, t
 without exporting its choice into worker environments. `status JOB` shows completion
 state, exit code, time and receipt path; `--version` includes a best-effort short source commit.
 
+### Share a job-status snapshot
+
+`twinlane board --share` prints one versioned JSON snapshot to stdout. It counts
+recorded job states, bucketed ages, and missing, malformed or unavailable records.
+It does not check whether workers are still running. It does not report prompts,
+logs, account data, identifiers, exact timestamps or paths, and it does not call
+providers or send the output anywhere. Review the counts before sharing.
+
+It only scans up to 1,000 entries and accepts status/result files up to 64 KiB.
+If the scan is capped or interrupted, it omits the counts rather than reporting a
+partial total. Missing or unavailable state is reported explicitly.
+Use this command on locally trusted state; it is not a filesystem sandbox. The
+ordinary board formats are intended for local use.
+
 ### Preview the board
 
 The image and runnable demo below use **simulated usage and job data**. They show the board without contacting a vendor.
@@ -494,3 +508,12 @@ ahead/behind, unique commits, diffstat, gate evidence, acceptance and inbox. Enq
 After landing, `land.archive_worktree` is `suggest` by default (`off`/`apply` are opt-in alternatives);
 the suggestion uses `wt prune --merged-only --apply --only PATH`. Automatic archive keeps every prune
 safety and skips only the one-hour minimum age for that just-landed worktree. Archive failure preserves the landing result.
+
+## Try a handoff without connecting an account
+
+The [offline handoff demo](examples/demo/HANDOFF.md) uses synthetic workers and exercises
+limited-engine failover, explicit continuation and refusal to duplicate a still-running job.
+
+The [local project and task board](docs/workflow-visibility.md) records assignments and
+confirmed handoffs in a local SQLite file. Use a private directory for the database.
+Tool names are labels in this board; it does not launch tools or synchronize machines.
