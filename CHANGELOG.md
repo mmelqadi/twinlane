@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0
+## 0.6.0 - 2026-12-06
 
 ### Added
 - A local SQLite project and task board with explicit assignment and revision-checked handoffs. The board does not launch tools or synchronize machines.
